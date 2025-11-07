@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# YouTube Transcript API News
 
-## Getting Started
+Utilities for fetching YouTube subtitles using [`youtube-transcript-api`](https://pypi.org/project/youtube-transcript-api/).
 
-First, run the development server:
+## Quick Start
+
+1. Create and activate a virtual environment (Python 3.8 - 3.14 supported).
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Run the CLI to download transcripts:
+   ```bash
+   python -m src.transcript_cli <video_id>
+   ```
+
+## REST API
+
+Expose the same functionality over HTTP with FastAPI:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+uvicorn src.api:app --reload
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Key routes:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `GET /healthz` – health check.
+- `GET /transcripts/{video_id}` – returns transcript snippets. Use repeated `languages` query parameters for priority (e.g. `?languages=en&languages=de`). `preserve_formatting=true` keeps HTML tags.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## CLI Reference
 
-## Learn More
+```
+usage: transcript_cli.py [-h] [--languages LANGUAGES] [--preserve-formatting]
+                         [--output OUTPUT] [--format {text,json}] [--indent INDENT]
+                         video_ids [video_ids ...]
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Important options
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `--languages` / `-l`: Provide comma-separated language codes in priority order. Repeat the flag to extend the list.
+- `--preserve-formatting`: Keep HTML tags such as `<i>` or `<b>` if the transcript contains them.
+- `--format`: Choose `json` to dump raw snippets or `text` (default) for human-readable output.
+- `--output`: Path to write the result instead of printing to the terminal.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Example
 
-## Deploy on Vercel
+Fetch the English transcript for one video and save it as JSON:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+python -m src.transcript_cli dQw4w9WgXcQ \
+  --languages en \
+  --format json \
+  --output transcripts/dQw4w9WgXcQ.json
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The CLI relies on the underlying capabilities provided by `youtube-transcript-api`, including support for translated subtitles and auto-generated transcripts[^pypi].
+
+[^pypi]: Features documented on the project page: [`youtube-transcript-api`](https://pypi.org/project/youtube-transcript-api/).
+
